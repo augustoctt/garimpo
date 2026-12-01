@@ -3,3 +3,4 @@ config/local.php
 .DS_Store
 /vendor/
 /uploads/
+/.mcp.json
