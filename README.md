@@ -11,6 +11,7 @@ Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho 
 - Campo único de origem da peça e contatos recorrentes que podem fornecer, comprar ou fazer os dois.
 - Relatório exportável em CSV com filtros de status e categoria.
 - Newsletter semanal com peças novas, imagens, preços e envio para contatos inscritos.
+- Configurações de SMTP, WhatsApp e Instagram por usuário; tokens e senhas ficam criptografados no banco.
 - Sessões, CSRF, prepared statements, validação no cliente/servidor, escape contra XSS e `password_hash`.
 
 ## Instalação
@@ -19,10 +20,9 @@ Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho 
     `sudo mysql -u root -e "CREATE DATABASE IF NOT EXISTS agenda_viva CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'agenda_app'@'localhost' IDENTIFIED BY 'agenda_app_dev'; CREATE USER IF NOT EXISTS 'agenda_app'@'127.0.0.1' IDENTIFIED BY 'agenda_app_dev'; GRANT ALL PRIVILEGES ON agenda_viva.* TO 'agenda_app'@'localhost'; GRANT ALL PRIVILEGES ON agenda_viva.* TO 'agenda_app'@'127.0.0.1'; FLUSH PRIVILEGES;"`
 3. Importe as tabelas: `cat database.sql | mysql -u agenda_app -p agenda_viva`, usando a senha definida no seu ambiente. O pipe é recomendado para clientes MySQL instalados via Snap.
 4. As credenciais padrão ficam em `config/config.php`; elas também podem ser substituídas por `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASS`.
-Para o envio da newsletter, configure opcionalmente `MAIL_FROM` com um endereço autorizado pelo seu provedor de e-mail.
-O envio usa SMTP via PHPMailer. Configure `APP_URL`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_ENCRYPTION` (`tls` para a porta 587 ou `ssl` para a porta 465). Em hospedagens Docker, essas variáveis devem ser cadastradas como secrets/variáveis do serviço; nunca coloque a senha no código.
+O envio da newsletter usa SMTP via PHPMailer. Cada usuário pode cadastrar seu endereço remetente e credenciais SMTP próprias; também pode optar pela configuração compartilhada `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_ENCRYPTION` (`tls` para a porta 587 ou `ssl` para a porta 465).
 Em ambiente local, coloque essas variáveis no arquivo `.env` na raiz do projeto; ele é carregado automaticamente pela aplicação.
-Em um banco já existente, execute uma vez: `ALTER TABLE products ADD COLUMN image_url VARCHAR(255) NULL AFTER origin;` e `ALTER TABLE contacts ADD COLUMN newsletter_opt_in BOOLEAN NOT NULL DEFAULT FALSE AFTER is_buyer;`.
+Em um banco já existente, execute uma vez `migration_user_integrations.sql` para habilitar configurações individuais e criptografia das credenciais. Para os campos anteriores, aplique as alterações documentadas em `migration_brecho.sql` conforme necessário.
 Para habilitar o portal de consignados e o fluxo de pagamentos, execute também `migration_supplier_payout.sql`. Em **Contatos**, gere um link temporário para o fornecedor; em **Pagamentos**, registre o valor devido, método, comprovante e nota fiscal. O fornecedor confirma o recebimento pelo próprio portal.
 5. Na pasta do projeto, execute `php -S localhost:8000`.
 6. Acesse `http://localhost:8000`.
@@ -33,11 +33,11 @@ O GitHub armazena o código, mas o GitHub Pages não executa PHP nem banco de da
 1. Crie uma instância gratuita **MySQL-compatible TiDB Cloud Starter** em [TiDB Cloud](https://tidbcloud.com/). Não selecione o modo PostgreSQL.
 2. Na instância, habilite o public endpoint e configure as regras de firewall para permitir todas as faixas de IP de saída listadas nas configurações do serviço Render. O TiDB exige TLS; não desative a validação do certificado.
 3. No TiDB Cloud, abra **Connect** e copie host, porta, usuário com o prefixo da instância e senha. O Starter normalmente usa a porta `4000`; use os valores exatos exibidos pelo provedor.
-4. No Render, abra o serviço web → **Environment** e configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` e `DB_SSL=true`. `DB_NAME` é o banco selecionado/criado no TiDB. Não publique essas credenciais no GitHub. `DB_SSL_CA` é opcional; por padrão o app usa o bundle de certificados do sistema. O Render fornece `RENDER_EXTERNAL_URL` automaticamente para links do portal; configure `APP_URL` somente se quiser usar outro domínio canônico.
-5. Crie as tabelas no banco TiDB usando `database.sql`. Para um banco legado já existente, aplique as migrações correspondentes (`migration_brecho.sql` e `migration_supplier_payout.sql`). A aplicação só inicializa quando o schema existe.
+4. No Render, abra o serviço web → **Environment** e configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` e `DB_SSL=true`. Gere `APP_ENCRYPTION_KEY` com `openssl rand -hex 32` e salve-a como secret no Render; não altere essa chave depois de guardar credenciais, pois elas não poderão mais ser descriptografadas. `DB_NAME` é o banco selecionado/criado no TiDB. Não publique credenciais no GitHub. `DB_SSL_CA` é opcional; por padrão o app usa o bundle de certificados do sistema. O Render fornece `RENDER_EXTERNAL_URL` automaticamente para links do portal; configure `APP_URL` somente se quiser usar outro domínio canônico.
+5. Crie as tabelas no banco TiDB usando `database.sql`. Para um banco já existente, execute `migration_user_integrations.sql` e aplique as outras migrações necessárias (`migration_brecho.sql` e `migration_supplier_payout.sql`). A aplicação só inicializa quando o schema existe.
 6. Salve as variáveis no Render e faça **Manual Deploy → Deploy latest commit**.
 
-O arquivo `render.yaml` declara as variáveis e ativa TLS por padrão. O TiDB Starter usa compatibilidade MySQL, portanto não é preciso migrar as consultas para PostgreSQL. Se a aplicação estiver hospedada no Railway, ela também reconhece `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` e `MYSQL_URL`.
+O arquivo `render.yaml` declara as variáveis e ativa TLS por padrão. Configure também `IG_APP_ID` e `IG_APP_SECRET` no Render para habilitar a autorização oficial do Instagram. Na primeira abertura de **Newsletter**, o usuário configura seu SMTP ou escolhe o padrão. Em **Automações**, cada usuário informa as credenciais do WhatsApp e conecta sua conta do Instagram. O TiDB Starter usa compatibilidade MySQL, portanto não é preciso migrar as consultas para PostgreSQL. Se a aplicação estiver hospedada no Railway, ela também reconhece `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` e `MYSQL_URL`.
 
 Não publique `config/local.php`, `.env` ou senhas no GitHub. O arquivo `.env.example` contém somente os nomes das variáveis esperadas.
 
@@ -83,6 +83,7 @@ A recuperação de senha demonstra o fluxo em ambiente local exibindo o token na
 - `login.php`, `register.php`, `forgot.php`, `reset.php`: autenticação.
 - `dashboard.php`, `clients.php`, `report.php`: painel, estoque e relatórios.
 - `migration_brecho.sql`: migração da tabela antiga para o estoque de peças.
+- `migration_user_integrations.sql`: tabela de configurações SMTP e integrações individuais por usuário.
 - `contacts.php`: cadastro de fornecedores e compradores recorrentes.
 - `payouts.php`: valores de consignação, pagamento, comprovante e nota fiscal.
 - `supplier_portal.php`: acompanhamento do fornecedor e confirmação de recebimento.

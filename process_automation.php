@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/integration_settings.php';
 
 $cronKey = getenv('AUTOMATION_CRON_KEY') ?: '';
 if (PHP_SAPI !== 'cli') {
@@ -39,10 +40,11 @@ foreach ($jobs as $job) {
         ->execute([$job['id']]);
     $payload = json_decode((string)$job['payload'], true) ?: [];
     $result = null;
+    $settings = get_integration_settings((int)$job['user_id']);
 
     if ($job['channel'] === 'whatsapp') {
-        $token = getenv('WA_ACCESS_TOKEN') ?: '';
-        $phoneId = getenv('WA_PHONE_NUMBER_ID') ?: '';
+        $token = decrypt_integration_secret($settings['whatsapp_access_token_encrypted'] ?? '');
+        $phoneId = $settings['whatsapp_phone_number_id'] ?: '';
         $version = getenv('WA_API_VERSION') ?: 'v23.0';
         $recipients = db()->prepare('SELECT phone FROM contacts WHERE user_id=? AND phone IS NOT NULL AND phone<>""');
         $recipients->execute([$job['user_id']]);
@@ -68,8 +70,8 @@ foreach ($jobs as $job) {
             $result = ['ok' => !$failures, 'successes' => $successes, 'failures' => $failures];
         }
     } else {
-        $token = getenv('IG_ACCESS_TOKEN') ?: '';
-        $accountId = getenv('IG_BUSINESS_ACCOUNT_ID') ?: '';
+        $token = decrypt_integration_secret($settings['instagram_access_token_encrypted'] ?? '');
+        $accountId = $settings['instagram_business_account_id'] ?: '';
         $version = getenv('IG_API_VERSION') ?: 'v23.0';
         if (!$token || !$accountId) {
             $result = ['ok' => false, 'body' => 'IG_ACCESS_TOKEN ou IG_BUSINESS_ACCOUNT_ID não configurados'];

@@ -17,3 +17,5 @@ services:
         value: "4000"
       - key: DB_SSL
         value: "true"
+      - key: APP_ENCRYPTION_KEY
+        sync: false
