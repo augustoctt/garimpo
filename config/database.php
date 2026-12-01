@@ -16,16 +16,24 @@ function db(): PDO
     $pass = getenv('DB_PASS') ?: DB_PASS;
     $port = getenv('DB_PORT') ?: getenv('MYSQLPORT') ?: DB_PORT;
     $dsn = 'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $name . ';charset=utf8mb4';
+    $options = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ];
+
+    if (filter_var(getenv('DB_SSL') ?: 'false', FILTER_VALIDATE_BOOLEAN)) {
+        $caPath = getenv('DB_SSL_CA') ?: '/etc/ssl/certs/ca-certificates.crt';
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    }
+
     try {
-        $pdo = new PDO($dsn, $user, $pass, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+        $pdo = new PDO($dsn, $user, $pass, $options);
         return $pdo;
     } catch (PDOException $exception) {
         error_log('Database connection failed: ' . $exception->getMessage());
         http_response_code(500);
-        exit('Não foi possível conectar ao banco. No Railway, configure DB_HOST, DB_PORT, DB_NAME, DB_USER e DB_PASS no serviço web e faça redeploy.');
+        exit('Não foi possível conectar ao banco. Confira as variáveis DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASS e DB_SSL no serviço web e verifique os logs para mais detalhes.');
     }
 }

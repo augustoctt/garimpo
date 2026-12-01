@@ -1,6 +1,6 @@
 # Garimpo Brechó
 
-Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho T2 com PHP puro, MySQL, HTML5, CSS3, JavaScript e Bootstrap 5.
+Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho T2 com PHP puro, MySQL/TiDB, HTML5, CSS3, JavaScript e Bootstrap 5.
 
 ## Funcionalidades
 - Cadastro, login, logout e recuperação de senha por token com expiração.
@@ -14,7 +14,7 @@ Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho 
 - Sessões, CSRF, prepared statements, validação no cliente/servidor, escape contra XSS e `password_hash`.
 
 ## Instalação
-1. Instale PHP 8.1+, MySQL 8+ e a extensão `pdo_mysql` (`sudo apt install php8.5-mysql`).
+1. Instale PHP 8.1+, MySQL 8+ ou TiDB Cloud Starter (compatibilidade MySQL) e a extensão `pdo_mysql` (`sudo apt install php8.5-mysql`).
 2. Crie o banco e o usuário da aplicação. Em instalações Ubuntu com MySQL via Snap, use:
     `sudo mysql -u root -e "CREATE DATABASE IF NOT EXISTS agenda_viva CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'agenda_app'@'localhost' IDENTIFIED BY 'agenda_app_dev'; CREATE USER IF NOT EXISTS 'agenda_app'@'127.0.0.1' IDENTIFIED BY 'agenda_app_dev'; GRANT ALL PRIVILEGES ON agenda_viva.* TO 'agenda_app'@'localhost'; GRANT ALL PRIVILEGES ON agenda_viva.* TO 'agenda_app'@'127.0.0.1'; FLUSH PRIVILEGES;"`
 3. Importe as tabelas: `cat database.sql | mysql -u agenda_app -p agenda_viva`, usando a senha definida no seu ambiente. O pipe é recomendado para clientes MySQL instalados via Snap.
@@ -28,9 +28,16 @@ Para habilitar o portal de consignados e o fluxo de pagamentos, execute também 
 6. Acesse `http://localhost:8000`.
 
 ## Publicar pelo GitHub
-O GitHub armazena o código, mas o GitHub Pages não executa PHP nem MySQL. Para colocar o sistema online, crie um repositório contendo somente esta pasta e conecte-o a um serviço com suporte a Docker, como Render.
+O GitHub armazena o código, mas o GitHub Pages não executa PHP nem banco de dados. Para manter a aplicação no Render sem pagar pelo banco do Railway, use o **TiDB Cloud Starter no modo MySQL**, que oferece uma quota gratuita mensal sujeita a limites de armazenamento e uso. A aplicação conecta por PDO MySQL com TLS e validação do certificado.
 
-No Render, escolha **New Web Service**, conecte o repositório e deixe o ambiente Docker ser detectado pelo `Dockerfile`. Cadastre as variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASS` usando os dados de um MySQL hospedado. Depois importe o `database.sql` nesse banco. O arquivo `render.yaml` já declara as variáveis necessárias. Se a aplicação estiver hospedada no Railway, ela reconhece `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` e `MYSQL_URL`.
+1. Crie uma instância gratuita **MySQL-compatible TiDB Cloud Starter** em [TiDB Cloud](https://tidbcloud.com/). Não selecione o modo PostgreSQL.
+2. Na instância, habilite o public endpoint e configure as regras de firewall para permitir todas as faixas de IP de saída listadas nas configurações do serviço Render. O TiDB exige TLS; não desative a validação do certificado.
+3. No TiDB Cloud, abra **Connect** e copie host, porta, usuário com o prefixo da instância e senha. O Starter normalmente usa a porta `4000`; use os valores exatos exibidos pelo provedor.
+4. No Render, abra o serviço web → **Environment** e configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` e `DB_SSL=true`. `DB_NAME` é o banco selecionado/criado no TiDB. Não publique essas credenciais no GitHub. `DB_SSL_CA` é opcional; por padrão o app usa o bundle de certificados do sistema.
+5. Crie as tabelas no banco TiDB usando `database.sql`. Para um banco legado já existente, aplique as migrações correspondentes (`migration_brecho.sql` e `migration_supplier_payout.sql`). A aplicação só inicializa quando o schema existe.
+6. Salve as variáveis no Render e faça **Manual Deploy → Deploy latest commit**.
+
+O arquivo `render.yaml` declara as variáveis e ativa TLS por padrão. O TiDB Starter usa compatibilidade MySQL, portanto não é preciso migrar as consultas para PostgreSQL. Se a aplicação estiver hospedada no Railway, ela também reconhece `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` e `MYSQL_URL`.
 
 Não publique `config/local.php`, `.env` ou senhas no GitHub. O arquivo `.env.example` contém somente os nomes das variáveis esperadas.
 
