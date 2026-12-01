@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/catalog.php';
 require_auth();
 $user = current_user();
+$categories = product_categories();
 $message = null;
 $errors = [];
 

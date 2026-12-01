@@ -300,6 +300,12 @@ body {
     border: 1px solid var(--line);
     border-radius: 12px
 }
+.chart-panel {
+    min-height: 320px;
+}
+.chart-panel canvas {
+    height: 230px !important;
+}
 
 .panel {
     padding: 1.25rem

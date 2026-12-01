@@ -1,2 +1,41 @@
 name;category_code;subcategory_code;size;condition_grade;price;entry_date;origin;status;notes
-Camiseta vintage;100;101;M;Muito boa;49,90;2026-09-02;Doação;Disponível;Algodão
+Camisa social;100;101;M;Excelente;59,90;2026-09-02;Doação;Disponível;Algodão
+Calça jeans reta;100;102;42;Muito boa;89,90;2026-09-02;Consignação;Disponível;Lavagem escura
+Vestido longo floral;100;103;G;Boa;79,90;2026-09-02;Compra;Disponível;Fundo preto
+Casaco de lã;100;104;GG;Novo;129,90;2026-09-02;Acervo próprio;Reservado;Cor cinza
+Saia midi plissada;100;105;P;Muito boa;49,90;2026-09-02;Doação;Disponível;Cinto incluso
+Camisa polo;100;101;G;Excelente;44,90;2026-09-02;Troca;Disponível;Azul marinho
+Calça alfaiataria;100;102;38;Com marcas de uso;39,90;2026-09-02;Doação;Disponível;Pequeno rasgo na barra
+Vestido curto vermelho;100;103;M;Boa;54,90;2026-09-02;Consignação;Vendido;Manga 3/4
+Jaqueta de couro;100;104;G;Para restauração;29,90;2026-09-02;Doação;Disponível;Zíper precisa de troca
+Saia jeans;100;105;42;Muito boa;34,90;2026-09-02;Compra;Disponível;Modelo lápis
+Tênis de corrida;200;201;40;Excelente;129,90;2026-09-02;Doação;Disponível;Sola original
+Bota cano alto;200;202;37;Novo;189,90;2026-09-02;Consignação;Reservado;Couro legítimo
+Sandália rasteira;200;203;36;Muito boa;69,90;2026-09-02;Compra;Disponível;Cor bege
+Sapato social;200;204;41;Boa;99,90;2026-09-02;Acervo próprio;Disponível;Marrom escuro
+Chinelo de dedo;200;205;Único;Excelente;24,90;2026-09-02;Doação;Disponível;Borracha antiderrapante
+Tênis casual branco;200;201;39;Com marcas de uso;49,90;2026-09-02;Troca;Disponível;Lateral desgastada
+Bota coturno;200;202;42;Muito boa;159,90;2026-09-02;Consignação;Disponível;Cano curto
+Sandália de salto;200;203;38;Novo;79,90;2026-09-02;Doação;Disponível;Couro sintético
+Mocassim;200;204;40;Boa;64,90;2026-09-02;Compra;Vendido;Sola lisa
+Chinelo slide;200;205;41;Excelente;14,90;2026-09-02;Acervo próprio;Disponível;Cor preta
+Bolsa de mão;300;301;Único;Excelente;89,90;2026-09-02;Doação;Disponível;Couro marrom
+Mochila escolar;300;302;Único;Muito boa;59,90;2026-09-02;Consignação;Disponível;Com zíper frontal
+Clutch de festa;300;303;Único;Novo;39,90;2026-09-02;Compra;Disponível;Com strass
+Carteira feminina;300;304;Único;Boa;19,90;2026-09-02;Doação;Disponível;Cor preta
+Bolsa tiracolo;300;301;Único;Com marcas de uso;29,90;2026-09-02;Troca;Disponível;Alça com desgaste
+Mochila para notebook;300;302;Único;Excelente;74,90;2026-09-02;Acervo próprio;Reservado;Acolchoada
+Carteira masculina;300;304;Único;Muito boa;24,90;2026-09-02;Doação;Disponível;Couro preto
+Brinco de argola;400;401;Único;Excelente;49,90;2026-09-02;Consignação;Disponível;Dourado fino
+Colar de prata;400;401;Único;Novo;69,90;2026-09-02;Compra;Disponível;Corrente fina
+Pulseira de bijuteria;400;402;Único;Boa;9,90;2026-09-02;Doação;Disponível;Contas coloridas
+Óculos de sol;400;403;Único;Muito boa;39,90;2026-09-02;Acervo próprio;Disponível;Lentes escuras
+Cinto de couro;400;404;M;Excelente;34,90;2026-09-02;Doação;Disponível;Fivela prateada
+Lenço estampado;400;405;Único;Novo;22,90;2026-09-02;Troca;Disponível;Seda artificial
+Anel de prata;400;401;Único;Com marcas de uso;14,90;2026-09-02;Consignação;Disponível;Arranhado
+Óculos de grau;400;403;Único;Boa;29,90;2026-09-02;Doação;Disponível;Armação preta
+Cinto elástico;400;404;G;Muito boa;15,90;2026-09-02;Compra;Vendido;Largo
+Mesa de centro;500;501;Não se aplica;Excelente;149,90;2026-09-02;Doação;Disponível;Madeira clara
+Cadeira giratória;500;501;Não se aplica;Boa;89,90;2026-09-02;Consignação;Disponível;Estofado azul
+Estante para livros;500;501;Não se aplica;Com marcas de uso;59,90;2026-09-02;Acervo próprio;Disponível;Risco na prateleira
+Armário pequeno;500;501;Não se aplica;Para restauração;29,90;2026-09-02;Doação;Disponível;Porta solta

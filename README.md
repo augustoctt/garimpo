@@ -10,6 +10,7 @@ Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho 
 - Catálogo com 9 categorias iconizadas e código automático inspirado na classificação Dewey (`101.001` para camisas, `102.001` para calças, `201.001` para tênis etc.).
 - Campo único de origem da peça e contatos recorrentes que podem fornecer, comprar ou fazer os dois.
 - Relatório exportável em CSV com filtros de status e categoria.
+- Newsletter semanal com peças novas, imagens, preços e envio para contatos inscritos.
 - Sessões, CSRF, prepared statements, validação no cliente/servidor, escape contra XSS e `password_hash`.
 
 ## Instalação
@@ -18,6 +19,11 @@ Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho 
     `sudo mysql -u root -e "CREATE DATABASE IF NOT EXISTS agenda_viva CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci; CREATE USER IF NOT EXISTS 'agenda_app'@'localhost' IDENTIFIED BY 'agenda_app_dev'; CREATE USER IF NOT EXISTS 'agenda_app'@'127.0.0.1' IDENTIFIED BY 'agenda_app_dev'; GRANT ALL PRIVILEGES ON agenda_viva.* TO 'agenda_app'@'localhost'; GRANT ALL PRIVILEGES ON agenda_viva.* TO 'agenda_app'@'127.0.0.1'; FLUSH PRIVILEGES;"`
 3. Importe as tabelas: `cat database.sql | mysql -u agenda_app -p agenda_viva`, usando a senha definida no seu ambiente. O pipe é recomendado para clientes MySQL instalados via Snap.
 4. As credenciais padrão ficam em `config/config.php`; elas também podem ser substituídas por `DB_HOST`, `DB_NAME`, `DB_USER` e `DB_PASS`.
+Para o envio da newsletter, configure opcionalmente `MAIL_FROM` com um endereço autorizado pelo seu provedor de e-mail.
+O envio usa SMTP via PHPMailer. Configure `APP_URL`, `MAIL_FROM`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `SMTP_ENCRYPTION` (`tls` para a porta 587 ou `ssl` para a porta 465). Em hospedagens Docker, essas variáveis devem ser cadastradas como secrets/variáveis do serviço; nunca coloque a senha no código.
+Em ambiente local, coloque essas variáveis no arquivo `.env` na raiz do projeto; ele é carregado automaticamente pela aplicação.
+Em um banco já existente, execute uma vez: `ALTER TABLE products ADD COLUMN image_url VARCHAR(255) NULL AFTER origin;` e `ALTER TABLE contacts ADD COLUMN newsletter_opt_in BOOLEAN NOT NULL DEFAULT FALSE AFTER is_buyer;`.
+Para habilitar o portal de consignados e o fluxo de pagamentos, execute também `migration_supplier_payout.sql`. Em **Contatos**, gere um link temporário para o fornecedor; em **Pagamentos**, registre o valor devido, método, comprovante e nota fiscal. O fornecedor confirma o recebimento pelo próprio portal.
 5. Na pasta do projeto, execute `php -S localhost:8000`.
 6. Acesse `http://localhost:8000`.
 
@@ -71,3 +77,8 @@ A recuperação de senha demonstra o fluxo em ambiente local exibindo o token na
 - `dashboard.php`, `clients.php`, `report.php`: painel, estoque e relatórios.
 - `migration_brecho.sql`: migração da tabela antiga para o estoque de peças.
 - `contacts.php`: cadastro de fornecedores e compradores recorrentes.
+- `payouts.php`: valores de consignação, pagamento, comprovante e nota fiscal.
+- `supplier_portal.php`: acompanhamento do fornecedor e confirmação de recebimento.
+
+As automações oficiais de WhatsApp e Instagram ainda dependem da configuração de um aplicativo Meta, tokens, IDs e permissões de produção; o sistema não armazena essas credenciais nem faz chamadas externas por padrão.
+O módulo de automações usa a fila criada por `migration_supplier_payout.sql` e pode ser executado com `php process_automation.php` ou por uma URL protegida (`process_automation.php?key=AUTOMATION_CRON_KEY`) em um agendador externo.

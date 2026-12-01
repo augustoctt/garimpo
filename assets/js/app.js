@@ -7,6 +7,39 @@ document.querySelectorAll('form[data-validate]').forEach((form) => {
         form.classList.add('was-validated');
     });
 });
+const productForm = document.querySelector('form[enctype="multipart/form-data"]');
+if (productForm) {
+    if (!productForm.querySelector('input[name="image"]')) {
+        const imageLabel = document.createElement('label');
+        imageLabel.className = 'form-label mt-3';
+        imageLabel.textContent = 'Imagem da peça';
+        const imageInput = document.createElement('input');
+        imageInput.className = 'form-control mb-3';
+        imageInput.type = 'file';
+        imageInput.name = 'image';
+        imageInput.accept = 'image/jpeg,image/png,image/webp';
+        const submitButton = productForm.querySelector('button[type="submit"], button:not([type])');
+        if (submitButton) {
+            productForm.insertBefore(imageLabel, submitButton);
+            productForm.insertBefore(imageInput, submitButton);
+        }
+    }
+    const originSelect = productForm.querySelector('select[name="origin"]');
+    const consignmentFields = productForm.querySelectorAll('.consignment-fields');
+    const updateConsignmentFields = () => {
+        const isConsignment = originSelect?.value === 'Consignação';
+        consignmentFields.forEach((field) => {
+            field.classList.toggle('d-none', !isConsignment);
+            field.querySelectorAll('input').forEach((input) => {
+                input.required = isConsignment;
+            });
+        });
+    };
+    if (originSelect) {
+        originSelect.addEventListener('change', updateConsignmentFields);
+        updateConsignmentFields();
+    }
+}
 document.querySelectorAll('[data-confirm]').forEach((button) => {
     button.addEventListener('click', (event) => {
         if (!window.confirm(button.dataset.confirm)) event.preventDefault();
@@ -28,16 +61,13 @@ const categoryIcons = {
 document.querySelectorAll('select[name="category"]').forEach((categorySelect) => {
     const wrapper = document.createElement('div');
     wrapper.className = 'category-select-wrap';
-    const icon = document.createElement('i');
-    icon.id = 'categoryIcon';
-    wrapper.appendChild(icon);
+    wrapper.appendChild(document.createElement('i'));
     categorySelect.parentNode.insertBefore(wrapper, categorySelect);
     wrapper.appendChild(categorySelect);
     const updateCategoryIcon = () => {
         const iconName = categoryIcons[categorySelect.value] || 'layers';
         const visibleIcon = wrapper.querySelector('svg, i');
         const replacement = document.createElement('i');
-        replacement.id = 'categoryIcon';
         replacement.setAttribute('data-lucide', iconName);
         if (visibleIcon) visibleIcon.replaceWith(replacement);
         else wrapper.prepend(replacement);
