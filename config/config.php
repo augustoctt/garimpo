@@ -17,7 +17,7 @@ if (is_file(dirname(__DIR__) . '/.env')) {
         if ($key !== '' && getenv($key) === false) putenv($key . '=' . $value);
     }
 }
-define('APP_URL', rtrim(getenv('APP_URL') ?: 'http://127.0.0.1:8000', '/'));
+define('APP_URL', rtrim(getenv('APP_URL') ?: getenv('RENDER_EXTERNAL_URL') ?: 'http://127.0.0.1:8000', '/'));
 if (is_file(__DIR__ . '/local.php')) require __DIR__ . '/local.php';
 $mysqlUrl = getenv('MYSQL_URL') ?: getenv('MYSQL_PUBLIC_URL') ?: '';
 $mysqlConnection = $mysqlUrl ? parse_url($mysqlUrl) : [];

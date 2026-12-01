@@ -47,6 +47,44 @@ document.querySelectorAll('[data-confirm]').forEach((button) => {
 });
 if (window.lucide) window.lucide.createIcons();
 
+const themeToggle = document.querySelector('#theme-toggle');
+if (themeToggle) {
+    const updateThemeButton = () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        themeToggle.setAttribute('aria-label', isDark ? 'Ativar modo claro' : 'Ativar modo escuro');
+        themeToggle.title = isDark ? 'Ativar modo claro' : 'Ativar modo escuro';
+        themeToggle.innerHTML = `<i data-lucide="${isDark ? 'sun' : 'moon'}"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+    };
+    updateThemeButton();
+    themeToggle.addEventListener('click', () => {
+        const isDark = document.documentElement.dataset.theme !== 'dark';
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        try {
+            localStorage.setItem('garimpo-theme', isDark ? 'dark' : 'light');
+        } catch (error) {
+            // Keep the theme active for this page even when storage is unavailable.
+        }
+        updateThemeButton();
+    });
+}
+
+const copySupplierLinkButton = document.querySelector('#copy-supplier-link');
+if (copySupplierLinkButton) {
+    copySupplierLinkButton.addEventListener('click', async() => {
+        const linkInput = document.querySelector('#supplier-link');
+        const status = document.querySelector('#supplier-link-status');
+        try {
+            await navigator.clipboard.writeText(linkInput.value);
+            status.textContent = 'Link copiado. Envie para o consignante.';
+        } catch (error) {
+            linkInput.focus();
+            linkInput.select();
+            status.textContent = 'Não foi possível copiar automaticamente. Selecione e copie o link.';
+        }
+    });
+}
+
 const categoryIcons = {
     '100': 'shirt',
     '200': 'footprints',

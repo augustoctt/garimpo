@@ -33,7 +33,7 @@ O GitHub armazena o código, mas o GitHub Pages não executa PHP nem banco de da
 1. Crie uma instância gratuita **MySQL-compatible TiDB Cloud Starter** em [TiDB Cloud](https://tidbcloud.com/). Não selecione o modo PostgreSQL.
 2. Na instância, habilite o public endpoint e configure as regras de firewall para permitir todas as faixas de IP de saída listadas nas configurações do serviço Render. O TiDB exige TLS; não desative a validação do certificado.
 3. No TiDB Cloud, abra **Connect** e copie host, porta, usuário com o prefixo da instância e senha. O Starter normalmente usa a porta `4000`; use os valores exatos exibidos pelo provedor.
-4. No Render, abra o serviço web → **Environment** e configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` e `DB_SSL=true`. `DB_NAME` é o banco selecionado/criado no TiDB. Não publique essas credenciais no GitHub. `DB_SSL_CA` é opcional; por padrão o app usa o bundle de certificados do sistema.
+4. No Render, abra o serviço web → **Environment** e configure `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS` e `DB_SSL=true`. `DB_NAME` é o banco selecionado/criado no TiDB. Não publique essas credenciais no GitHub. `DB_SSL_CA` é opcional; por padrão o app usa o bundle de certificados do sistema. O Render fornece `RENDER_EXTERNAL_URL` automaticamente para links do portal; configure `APP_URL` somente se quiser usar outro domínio canônico.
 5. Crie as tabelas no banco TiDB usando `database.sql`. Para um banco legado já existente, aplique as migrações correspondentes (`migration_brecho.sql` e `migration_supplier_payout.sql`). A aplicação só inicializa quando o schema existe.
 6. Salve as variáveis no Render e faça **Manual Deploy → Deploy latest commit**.
 
