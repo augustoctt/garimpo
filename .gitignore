@@ -4,3 +4,4 @@ config/local.php
 /vendor/
 /uploads/
 /.mcp.json
+/target/

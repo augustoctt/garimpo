@@ -1,5 +1,95 @@
 # Garimpo Brechó
 
+Sistema de gerenciamento de brechó. O sistema PHP/MySQL existente foi mantido como legado; a nova API REST em Java 21/Spring Boot está na raiz e cobre produtos, contatos e repasses de consignação.
+
+## API REST Java
+
+### Tema e autoria
+
+API REST para gestão de um brechó: mantém produtos e contatos e registra repasses de consignação como entidade transacional central. Integrante: **Augusto Cesar Tartarotti Tomazini**.
+
+### Requisitos e inicialização
+
+- Java 21 ou superior.
+- Maven 3.9 ou superior.
+
+Na raiz do repositório, execute:
+
+```bash
+mvn spring-boot:run
+```
+
+A API inicia em `http://localhost:8080` e usa H2 em memória por padrão. Os dados são apagados ao encerrar a aplicação. O console H2 fica disponível localmente em `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:garimpo`, usuário `sa`, senha vazia); ele está habilitado para inspeção acadêmica e não deve ser exposto em rede pública. Execute os testes com `mvn test` e gere o pacote com `mvn package`.
+
+### Endpoints
+
+Todos os recursos usam JSON e os caminhos começam com `/api`.
+
+| Recurso | Operações |
+|---|---|
+| Produtos | `GET /api/produtos`, `GET /api/produtos?status=DISPONIVEL`, `GET /api/produtos/busca?nome=camisa`, `GET /api/produtos/{id}`, `GET /api/produtos/{id}/payouts`, `POST /api/produtos`, `PUT /api/produtos/{id}`, `DELETE /api/produtos/{id}` |
+| Contatos | `GET /api/contatos`, `GET /api/contatos/{id}`, `GET /api/contatos/{id}/payouts`, `POST /api/contatos`, `PUT /api/contatos/{id}`, `DELETE /api/contatos/{id}` |
+| Repasses | `GET /api/payouts`, `GET /api/payouts/{id}`, `POST /api/payouts`, `PUT /api/payouts/{id}`, `PATCH /api/payouts/{id}/status`, `DELETE /api/payouts/{id}` |
+
+`GET /api/produtos?status=DISPONIVEL` filtra produtos por status, e `GET /api/produtos/busca?nome=camisa` procura por parte do nome, sem diferenciar maiúsculas de minúsculas. Os status aceitos são `DISPONIVEL`, `VENDIDO` e `RESERVADO`. Um produto recebe o código de estoque automaticamente a partir da categoria e subcategoria. Exemplos de corpo:
+
+```json
+{
+  "nome": "Camisa vintage",
+  "categoria": "Roupas",
+  "subcategoria": "101",
+  "tamanho": "M",
+  "estadoConservacao": "Excelente",
+  "preco": 80.00,
+  "dataEntrada": "2026-12-01",
+  "origem": "Consignação",
+  "percentualLoja": 30.00,
+  "percentualConsignante": 70.00,
+  "contatoId": 1,
+  "status": "DISPONIVEL"
+}
+```
+
+```json
+{
+  "nome": "Ana Fornecedora",
+  "email": "ana@example.com",
+  "telefone": "(11) 99999-0000",
+  "fornecedor": true,
+  "comprador": false,
+  "newsletterOptIn": true
+}
+```
+
+```json
+{
+  "contatoId": 1,
+  "produtoId": 1,
+  "status": "PENDENTE"
+}
+```
+
+O valor do repasse é calculado pelo servidor a partir do preço e do percentual do produto e fica congelado como histórico. Para atualizar um repasse, informe também `contatoId` e `produtoId`, além dos campos de pagamento. Os status possíveis são `PENDENTE`, `INICIADO`, `PAGO`, `CONFIRMADO` e `CONTESTADO`; marcar como `PAGO` exige método e referência do comprovante. Referências são texto: envio e armazenamento de arquivos não fazem parte desta API.
+
+Para atualizar somente o status, envie `PATCH /api/payouts/{id}/status` com `{"status":"INICIADO"}`. Ao avançar para `PAGO`, inclua também `metodoPagamento` e `comprovanteReferencia` se ainda não estiverem registrados. `GET /api/produtos/{id}/payouts` e `GET /api/contatos/{id}/payouts` listam o histórico vinculado; identificadores inexistentes retornam 404.
+
+### Regras de negócio
+
+1. Contato precisa ter pelo menos um papel (fornecedor ou comprador); a inscrição na newsletter é desativada quando não há e-mail.
+2. Preço não pode ser negativo; os percentuais da loja e do consignante devem estar entre 0 e 100 e somar exatamente 100%.
+3. Produto consignado requer contato fornecedor; o código de estoque é gerado automaticamente com sequência por categoria/subcategoria.
+4. Repasse só pode ser criado para produto vendido e consignado ao contato fornecedor vinculado; existe no máximo um repasse por produto (relação transacional mapeada com `@ManyToOne`, com unicidade aplicada pelo domínio).
+5. Valor do repasse é calculado com `BigDecimal`, arredondamento `HALF_UP` em duas casas e snapshot do preço/percentual no momento da criação.
+6. Mudanças de status de repasse seguem o fluxo de estados; produtos ou contatos com repasses associados não podem ser apagados.
+
+E-mail de contato é obrigatório, validado e único. Erros usam JSON com `timestamp`, `status`, `error`, `message`, `path` e `validationErrors`. A API é uma entrega local/acadêmica sem autenticação ou isolamento por usuário; não a exponha a uma rede pública nem a use com dados pessoais reais sem implementar autorização e escopo de propriedade.
+
+O projeto Java não substitui nem modifica os arquivos do sistema PHP e não importa automaticamente os dados do MySQL legado.
+
+## Sistema PHP legado
+
+As instruções abaixo são referentes apenas ao sistema PHP/MySQL existente.
+
 Sistema web de gerenciamento de estoque de brechó desenvolvido para o trabalho T2 com PHP puro, MySQL/TiDB, HTML5, CSS3, JavaScript e Bootstrap 5.
 
 ## Funcionalidades
