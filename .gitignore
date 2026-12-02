@@ -1,7 +1,4 @@
-config/local.php
 .env
 .DS_Store
-/vendor/
-/uploads/
 /.mcp.json
 /target/
